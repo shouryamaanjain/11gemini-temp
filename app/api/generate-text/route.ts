@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { apiKey, scenario, count: rawCount } = await req.json();
+    const { apiKey, scenario, count: rawCount, maxChars: rawMaxChars } = await req.json();
     const count = Math.max(1, Math.min(500, Number(rawCount) || 100));
+    const maxChars = Math.max(10, Math.min(5000, Number(rawMaxChars) || 200));
 
     if (!apiKey || !scenario) {
       return NextResponse.json(
@@ -41,6 +42,7 @@ Rules:
 2. Vary the emotions across lines. Don't repeat the same tag too many times in a row.
 3. Make the dialogue diverse in tone, length, and perspective — questions, statements, complaints, exclamations, whispers, shouts, etc.
 4. The tags should match the content of the line (e.g. a frustrated complaint might use [sighs] or [shouting], a joke might use [laughs]).
+5. CRITICAL: Each sentence (including the tags) MUST be at most ${maxChars} characters long. This is a hard limit for the TTS engine. Keep sentences concise.
 
 Scenario: "${scenario}"
 

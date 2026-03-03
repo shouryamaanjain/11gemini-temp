@@ -103,6 +103,7 @@ export default function Home() {
   const [voiceIds, setVoiceIds] = useState<string[]>([""]);
   const [scenario, setScenario] = useState("");
   const [sampleCount, setSampleCount] = useState(100);
+  const [maxChars, setMaxChars] = useState(200);
   const [status, setStatus] = useState<Status>({ stage: "idle" });
   const [sentences, setSentences] = useState<string[]>([]);
   const zipBlobRef = useRef<Blob | null>(null);
@@ -134,7 +135,7 @@ export default function Home() {
       const res = await fetch("/api/generate-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ apiKey: geminiKey, scenario, count: sampleCount }),
+        body: JSON.stringify({ apiKey: geminiKey, scenario, count: sampleCount, maxChars }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `API error ${res.status}`);
@@ -205,7 +206,7 @@ export default function Home() {
     for (const file of audioFiles) zip.file(file.name, file.data);
     zipBlobRef.current = await zip.generateAsync({ type: "blob" });
     setStatus({ stage: "done" });
-  }, [geminiKey, elevenKey, voiceIds, scenario, sampleCount]);
+  }, [geminiKey, elevenKey, voiceIds, scenario, sampleCount, maxChars]);
 
   const handleDownload = useCallback(() => {
     if (!zipBlobRef.current) return;
@@ -362,18 +363,34 @@ export default function Home() {
               placeholder="Describe the situation, e.g. &quot;A customer complaining about late food delivery to a restaurant support line&quot;"
               className="input-field resize-none"
             />
-            <div className="mt-4 flex items-center gap-3">
-              <label className="text-xs font-medium text-gray-400">
-                Number of samples
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={500}
-                value={sampleCount}
-                onChange={(e) => setSampleCount(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
-                className="input-field w-24 text-center"
-              />
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-medium text-gray-400">
+                  Samples
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={500}
+                  value={sampleCount}
+                  onChange={(e) => setSampleCount(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
+                  className="input-field w-24 text-center"
+                />
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-medium text-gray-400">
+                  Max chars per line
+                </label>
+                <input
+                  type="number"
+                  min={10}
+                  max={5000}
+                  step={10}
+                  value={maxChars}
+                  onChange={(e) => setMaxChars(Math.max(10, Math.min(5000, Number(e.target.value) || 200)))}
+                  className="input-field w-24 text-center"
+                />
+              </div>
             </div>
           </div>
 
