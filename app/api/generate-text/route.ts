@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { apiKey, scenario } = await req.json();
+    const { apiKey, scenario, count: rawCount } = await req.json();
+    const count = Math.max(1, Math.min(500, Number(rawCount) || 100));
 
     if (!apiKey || !scenario) {
       return NextResponse.json(
@@ -11,9 +12,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const prompt = `You are a script writer creating dialogue lines for an expressive text-to-speech system. Based on the following scenario, generate exactly 100 diverse, short text sentences or dialogue lines that different people might say in this situation.
+    const prompt = `You are a script writer creating dialogue lines for an expressive text-to-speech system. Based on the following scenario, generate exactly ${count} diverse, short text sentences or dialogue lines that different people might say in this situation.
 
-CRITICAL: You MUST embed ElevenLabs emotion/voice tags directly inside the text using square brackets. These tags control how the TTS engine delivers the line. Use a variety of these tags throughout the 100 lines to create diverse, emotionally rich audio:
+CRITICAL: You MUST embed ElevenLabs emotion/voice tags directly inside the text using square brackets. These tags control how the TTS engine delivers the line. Use a variety of these tags throughout the ${count} lines to create diverse, emotionally rich audio:
 
 Available tags:
 - [laughs], [laughs harder], [starts laughing], [wheezing] — for laughter
@@ -43,7 +44,7 @@ Rules:
 
 Scenario: "${scenario}"
 
-IMPORTANT: Return ONLY a valid JSON array of exactly 100 strings. No markdown, no code fences, no explanation. Just the raw JSON array.
+IMPORTANT: Return ONLY a valid JSON array of exactly ${count} strings. No markdown, no code fences, no explanation. Just the raw JSON array.
 Example: ["[sighs] I've been waiting for over an hour now.", "[excited] Oh wow, it's finally here!", "[whispers] I don't think they know what they're doing.", "[shouting] This is completely unacceptable!"]`;
 
     const res = await fetch(
@@ -89,7 +90,7 @@ Example: ["[sighs] I've been waiting for over an hour now.", "[excited] Oh wow, 
       // Ensure we have strings and cap at 100
       sentences = sentences
         .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
-        .slice(0, 100);
+        .slice(0, count);
     } catch {
       // Fallback: try to extract JSON array from the text
       const match = rawText.match(/\[[\s\S]*\]/);
@@ -99,7 +100,7 @@ Example: ["[sighs] I've been waiting for over an hour now.", "[excited] Oh wow, 
             (s: unknown): s is string =>
               typeof s === "string" && (s as string).trim().length > 0
           )
-          .slice(0, 100);
+          .slice(0, count);
       } else {
         return NextResponse.json(
           {

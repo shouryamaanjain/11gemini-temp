@@ -102,6 +102,7 @@ export default function Home() {
   const [elevenKey, setElevenKey] = useState("");
   const [voiceIds, setVoiceIds] = useState<string[]>([""]);
   const [scenario, setScenario] = useState("");
+  const [sampleCount, setSampleCount] = useState(100);
   const [status, setStatus] = useState<Status>({ stage: "idle" });
   const [sentences, setSentences] = useState<string[]>([]);
   const zipBlobRef = useRef<Blob | null>(null);
@@ -133,7 +134,7 @@ export default function Home() {
       const res = await fetch("/api/generate-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ apiKey: geminiKey, scenario }),
+        body: JSON.stringify({ apiKey: geminiKey, scenario, count: sampleCount }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `API error ${res.status}`);
@@ -204,7 +205,7 @@ export default function Home() {
     for (const file of audioFiles) zip.file(file.name, file.data);
     zipBlobRef.current = await zip.generateAsync({ type: "blob" });
     setStatus({ stage: "done" });
-  }, [geminiKey, elevenKey, voiceIds, scenario]);
+  }, [geminiKey, elevenKey, voiceIds, scenario, sampleCount]);
 
   const handleDownload = useCallback(() => {
     if (!zipBlobRef.current) return;
@@ -245,7 +246,7 @@ export default function Home() {
             </span>
           </h1>
           <p className="text-sm text-gray-400 sm:text-base">
-            Turn any scenario into 100 diverse, production-ready audio samples
+            Turn any scenario into diverse, production-ready audio samples
           </p>
         </div>
 
@@ -346,7 +347,7 @@ export default function Home() {
           {/* Divider */}
           <div className="mb-6 border-t border-white/[0.04]" />
 
-          {/* Scenario */}
+          {/* Scenario + Sample Count */}
           <div className="mb-8">
             <div className="mb-3 flex items-center gap-2">
               <SparklesIcon className="h-4 w-4 text-gray-500" />
@@ -361,6 +362,19 @@ export default function Home() {
               placeholder="Describe the situation, e.g. &quot;A customer complaining about late food delivery to a restaurant support line&quot;"
               className="input-field resize-none"
             />
+            <div className="mt-4 flex items-center gap-3">
+              <label className="text-xs font-medium text-gray-400">
+                Number of samples
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={500}
+                value={sampleCount}
+                onChange={(e) => setSampleCount(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
+                className="input-field w-24 text-center"
+              />
+            </div>
           </div>
 
           {/* Action Buttons */}
