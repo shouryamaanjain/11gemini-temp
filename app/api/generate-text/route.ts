@@ -11,12 +11,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const prompt = `You are a script writer. Based on the following scenario, generate exactly 100 diverse, short text sentences or dialogue lines that different people might say in this situation. Make them varied in tone, length, and perspective. Some should be questions, some statements, some complaints, some polite, some frustrated, etc.
+    const prompt = `You are a script writer creating dialogue lines for an expressive text-to-speech system. Based on the following scenario, generate exactly 100 diverse, short text sentences or dialogue lines that different people might say in this situation.
+
+CRITICAL: You MUST embed ElevenLabs emotion/voice tags directly inside the text using square brackets. These tags control how the TTS engine delivers the line. Use a variety of these tags throughout the 100 lines to create diverse, emotionally rich audio:
+
+Available tags:
+- [laughs], [laughs harder], [starts laughing], [wheezing] — for laughter
+- [whispers] — for whispering
+- [sighs], [exhales] — for sighs/breathing
+- [sarcastic] — for sarcastic tone
+- [curious] — for curious tone
+- [excited] — for excitement
+- [crying] — for crying/tearful
+- [snorts] — for snorting
+- [mischievously] — for playful/mischievous tone
+- [gasp] — for gasping
+- [giggles] — for giggling
+- [panicked] — for panic
+- [tired] — for tired/exhausted tone
+- [shouting] — for shouting
+- [trembling] — for trembling/nervous voice
+- [serious] — for serious tone
+- [robotically] — for robotic/flat delivery
+- [amazed] — for amazement
+
+Rules:
+1. Every sentence MUST contain at least one emotion tag. Place tags naturally — at the beginning, middle, or end of the sentence where the emotion fits.
+2. Vary the emotions across lines. Don't repeat the same tag too many times in a row.
+3. Make the dialogue diverse in tone, length, and perspective — questions, statements, complaints, exclamations, whispers, shouts, etc.
+4. The tags should match the content of the line (e.g. a frustrated complaint might use [sighs] or [shouting], a joke might use [laughs]).
 
 Scenario: "${scenario}"
 
 IMPORTANT: Return ONLY a valid JSON array of exactly 100 strings. No markdown, no code fences, no explanation. Just the raw JSON array.
-Example format: ["sentence one", "sentence two", ...]`;
+Example: ["[sighs] I've been waiting for over an hour now.", "[excited] Oh wow, it's finally here!", "[whispers] I don't think they know what they're doing.", "[shouting] This is completely unacceptable!"]`;
 
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
